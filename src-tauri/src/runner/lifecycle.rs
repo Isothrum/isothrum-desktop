@@ -29,8 +29,8 @@ pub fn generated(lab: &Lab, yaml: &str) -> Result<(Runtime, Vec<GeneratedFile>),
         .ok_or(RunError::NoLocalTarget)
 }
 
-/// Whether a machine of the lab is a VM, as the spec is written: one with no container form
-/// (`docker:`) that isn't an existing machine (`external:`).
+/// Whether a machine of the lab is a VM, as the spec is written: one that runs no image
+/// (`app.image`) and isn't an existing machine (`external:`).
 fn has_vm(yaml: &str) -> bool {
     let Ok(spec) = serde_yaml_ng::from_str::<serde_yaml_ng::Value>(yaml) else {
         return false;
@@ -40,7 +40,10 @@ fn has_vm(yaml: &str) -> bool {
         .is_some_and(|machines| {
             machines
                 .values()
-                .any(|m| m.get("docker").is_none() && m.get("external").is_none())
+                .any(|m| {
+                    let image = m.get("app").and_then(|app| app.get("image"));
+                    image.is_none() && m.get("external").is_none()
+                })
         })
 }
 
@@ -190,6 +193,13 @@ machines:
     const SERVICE_VM: &str = r#""db":{"kind":{"vm":{"os":"debian@12","provision":["provision/db.sh"]}},"services":[{"port":5432}],"networks":{"office":null}}"#;
     const KALI_VM: &str =
         r#""kali":{"kind":{"vm":{"os":"kali"}},"access":true,"networks":{"office":null}}"#;
+
+    #[test]
+    fn a_vm_is_a_machine_that_runs_no_image() {
+        assert!(!has_vm(&compiled(&[WEB, USER].join(","))), "containers");
+        assert!(has_vm(&compiled(&[WEB, TOOLS_VM].join(","))), "a VM beside a container");
+        assert!(has_vm(WITH_VM));
+    }
 
     #[test]
     fn each_lab_runs_on_the_runtime_that_fits_it() {
