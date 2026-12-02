@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-machine-check-open"
+description = "Enables the machine_check_open command without any pre-configured scope."
+commands.allow = ["machine_check_open"]
+
+[[permission]]
+identifier = "deny-machine-check-open"
+description = "Denies the machine_check_open command without any pre-configured scope."
+commands.deny = ["machine_check_open"]

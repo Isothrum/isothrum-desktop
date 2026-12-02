@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Machine check</title>
+    <link rel="stylesheet" href="./machine-check.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Welcome to Isothrum</h1>
+      <p class="lead">
+        Isothrum runs your labs on this computer. Here is what it found of what they need.
+      </p>
+      <p id="summary" class="summary" role="status">Checking this computer…</p>
+      <ul id="items" class="items"></ul>
+      <p class="note">You can open this again from Help › Machine check.</p>
+      <div class="actions">
+        <button id="again" type="button">Check again</button>
+        <button id="continue" type="button" class="primary">Continue</button>
+      </div>
+    </main>
+    <script type="module" src="./machine-check.js"></script>
+  </body>
+</html>

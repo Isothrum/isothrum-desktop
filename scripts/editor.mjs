@@ -2,6 +2,7 @@
 // Puts the editor the app bundles into ../editor, from the @isothrum/editor package.
 // The package ships a prebuilt offline bundle (dist/desktop); we copy it. If that bundle is
 // missing (a source checkout that hasn't been built), we build it from the package instead.
+// The app's own pages (machine-check/: the machine check shown on first start) go beside it.
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
@@ -22,3 +23,5 @@ if (existsSync(prebuilt)) {
 } else {
   execFileSync(process.execPath, [join(pkgRoot, "scripts/build-desktop-editor.mjs"), out], { stdio: "inherit" });
 }
+cpSync(join(here, "machine-check"), out, { recursive: true });
+console.log(`editor: copied the machine check -> ${out}`);

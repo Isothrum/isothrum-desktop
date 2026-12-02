@@ -237,6 +237,24 @@
           "markdownDescription": "Enables the machine_action command without any pre-configured scope."
         },
         {
+          "description": "Enables the machine_check command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-machine-check",
+          "markdownDescription": "Enables the machine_check command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the machine_check_done command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-machine-check-done",
+          "markdownDescription": "Enables the machine_check_done command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the machine_check_open command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-machine-check-open",
+          "markdownDescription": "Enables the machine_check_open command without any pre-configured scope."
+        },
+        {
           "description": "Enables the machine_console command without any pre-configured scope.",
           "type": "string",
           "const": "allow-machine-console",
@@ -343,6 +361,24 @@
           "type": "string",
           "const": "deny-machine-action",
           "markdownDescription": "Denies the machine_action command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the machine_check command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-machine-check",
+          "markdownDescription": "Denies the machine_check command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the machine_check_done command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-machine-check-done",
+          "markdownDescription": "Denies the machine_check_done command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the machine_check_open command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-machine-check-open",
+          "markdownDescription": "Denies the machine_check_open command without any pre-configured scope."
         },
         {
           "description": "Denies the machine_console command without any pre-configured scope.",
