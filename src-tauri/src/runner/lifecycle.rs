@@ -38,12 +38,10 @@ fn has_vm(yaml: &str) -> bool {
     spec.get("machines")
         .and_then(serde_yaml_ng::Value::as_mapping)
         .is_some_and(|machines| {
-            machines
-                .values()
-                .any(|m| {
-                    let image = m.get("app").and_then(|app| app.get("image"));
-                    image.is_none() && m.get("external").is_none()
-                })
+            machines.values().any(|m| {
+                let image = m.get("app").and_then(|app| app.get("image"));
+                image.is_none() && m.get("external").is_none()
+            })
         })
 }
 
@@ -197,7 +195,10 @@ machines:
     #[test]
     fn a_vm_is_a_machine_that_runs_no_image() {
         assert!(!has_vm(&compiled(&[WEB, USER].join(","))), "containers");
-        assert!(has_vm(&compiled(&[WEB, TOOLS_VM].join(","))), "a VM beside a container");
+        assert!(
+            has_vm(&compiled(&[WEB, TOOLS_VM].join(","))),
+            "a VM beside a container"
+        );
         assert!(has_vm(WITH_VM));
     }
 
