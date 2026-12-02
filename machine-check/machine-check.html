@@ -4,20 +4,31 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Machine check</title>
+    <!-- The editor's own stylesheets (its tokens, fonts, light and dark themes), then this page's. -->
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./editor.css" />
     <link rel="stylesheet" href="./machine-check.css" />
+    <script src="./machine-check-theme.js"></script>
   </head>
-  <body>
-    <main>
-      <h1>Welcome to Isothrum</h1>
-      <p class="lead">
-        Isothrum runs your labs on this computer. Here is what it found of what they need.
-      </p>
-      <p id="summary" class="summary" role="status">Checking this computer…</p>
-      <ul id="items" class="items"></ul>
-      <p class="note">You can open this again from Help › Machine check.</p>
-      <div class="actions">
-        <button id="again" type="button">Check again</button>
-        <button id="continue" type="button" class="primary">Continue</button>
+  <body class="mc-body antialiased">
+    <main class="mc-card">
+      <header class="mc-header">
+        <svg viewBox="0 0 32 32" aria-hidden="true" class="mc-logo">
+          <rect width="32" height="32" rx="9" class="mc-logo-bg" />
+          <path d="M7.2 8.1 14.6 7.8 14.4 15.3 7 15.5Z M17.6 16.6 25.1 16.3 24.9 24 17.4 23.8Z" stroke-width="1" stroke-linejoin="round" class="mc-logo-fill" />
+          <path d="M14.6 11.6C16.8 11.3 19.4 11.9 21.2 11.7 21.5 13.2 21.1 14.8 21.3 16.4" fill="none" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="mc-logo-line" />
+        </svg>
+        <div>
+          <h1 class="mc-title">isothrum</h1>
+          <p class="mc-lead">Before you draw, a quick peek at this computer's toolbox: here's what your labs need, and what's already here.</p>
+        </div>
+      </header>
+      <p id="summary" class="mc-summary" role="status">Peeking at your toolbox…</p>
+      <ul id="items" class="mc-items"></ul>
+      <p class="mc-note">You can open this again anytime from Help › Machine check.</p>
+      <div class="mc-actions">
+        <button id="again" type="button" class="mc-button mc-outline">Check again</button>
+        <button id="continue" type="button" class="mc-button mc-primary">Let's draw a lab</button>
       </div>
     </main>
     <script type="module" src="./machine-check.js"></script>

@@ -7,7 +7,7 @@ const list = document.getElementById("items");
 const again = document.getElementById("again");
 
 function failed(e) {
-  summary.className = "summary not-ready";
+  summary.className = "mc-summary mc-not-ready";
   summary.textContent = String(e);
 }
 
@@ -21,7 +21,7 @@ function el(tag, className, text) {
 async function copy(text, button) {
   try {
     await navigator.clipboard.writeText(text);
-    button.textContent = "Copied";
+    button.textContent = "Copied!";
   } catch {
     button.textContent = "Select it and copy";
   }
@@ -29,25 +29,25 @@ async function copy(text, button) {
 
 function row(item) {
   const state = item.ok ? "ok" : item.required ? "missing" : "optional";
-  const li = el("li", `item ${state}`);
-  li.append(el("span", "mark", item.ok ? "✓" : item.required ? "✗" : "–"));
-  const title = el("div");
-  title.append(el("span", "name", item.name));
-  if (item.found) title.append(el("span", "found", item.found));
-  if (!item.ok && !item.required) title.append(el("span", "tag", "optional"));
+  const li = el("li", `mc-item mc-${state}`);
+  li.append(el("span", "mc-mark", item.ok ? "✓" : item.required ? "!" : "?"));
+  const title = el("div", "mc-row");
+  title.append(el("span", "mc-name", item.name));
+  if (item.found) title.append(el("span", "mc-found", item.found));
+  if (!item.ok && !item.required) title.append(el("span", "mc-tag", "nice to have"));
   li.append(title);
   if (!item.ok) {
-    li.append(el("div", "hint", item.hint));
-    const fix = el("div", "fix");
+    li.append(el("div", "mc-hint", item.hint));
+    const fix = el("div", "mc-fix");
     if (item.command) {
-      fix.append(el("code", "", item.command));
-      const b = el("button", "link", "Copy");
+      fix.append(el("code", "mc-code", item.command));
+      const b = el("button", "mc-button mc-outline mc-small", "Copy");
       b.type = "button";
       b.onclick = () => copy(item.command, b);
       fix.append(b);
     }
     if (item.page) {
-      const b = el("button", "link", "Download page");
+      const b = el("button", "mc-button mc-outline mc-small", "Get it ↗");
       b.type = "button";
       b.onclick = () => invoke("machine_check_open", { need: item.need }).catch(failed);
       fix.append(b);
@@ -59,16 +59,16 @@ function row(item) {
 
 async function check() {
   again.disabled = true;
-  summary.className = "summary";
-  summary.textContent = "Checking this computer…";
+  summary.className = "mc-summary";
+  summary.textContent = "Peeking at your toolbox…";
   list.replaceChildren();
   try {
     const report = await invoke("machine_check");
     list.replaceChildren(...report.items.map(row));
-    summary.className = `summary ${report.ready ? "ready" : "not-ready"}`;
+    summary.className = `mc-summary ${report.ready ? "mc-ready" : "mc-not-ready"}`;
     summary.textContent = report.ready
-      ? "Ready to run labs."
-      : "Some of what every lab needs is missing: labs won't start until it's there.";
+      ? "All set! This computer is ready to run labs."
+      : "Almost there: a must-have is missing, and labs won't start without it.";
   } catch (e) {
     failed(`The check failed: ${e}`);
   } finally {
