@@ -202,10 +202,15 @@ async fn snapshot_delete(app: AppHandle, name: String, id: String) -> Result<(),
     blocking(move || commands::snapshot_delete(&data, &name, &id)).await
 }
 
-/// The machine check: what this computer has of what the labs need.
+/// The machine check: what this computer has of what the labs need, and whether it was shown
+/// before.
 #[tauri::command]
-async fn machine_check() -> machine_check::Report {
-    machine_check::check().await
+async fn machine_check(app: AppHandle) -> Result<machine_check::Report, String> {
+    let seen = machine_check::seen(&data_dir(&app)?);
+    Ok(machine_check::Report {
+        seen,
+        ..machine_check::check().await
+    })
 }
 
 /// Closes the machine check (into the editor); it isn't shown by itself again.

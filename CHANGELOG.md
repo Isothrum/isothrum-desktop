@@ -8,11 +8,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- **A machine check on first start.** Before the editor, a window lists what this
-  computer has of what the labs need: Docker, Docker running, Docker Compose, and
-  for some labs Vagrant, a hypervisor and Wireshark (through `isothrum-machine`'s
-  check). Each missing one says how to get it, with its download page or the
-  command that fixes it. It opens by itself once; Help › Machine check opens it again.
+- **A machine check on first start.** Before the editor, a short tour in the
+  editor's look explains what labs need and checks this computer for it, a step
+  each: containers (Docker, Docker running, Docker Compose), virtual machines
+  (Vagrant, a hypervisor; optional) and extras (Wireshark), then a summary that
+  points to the Level 1 example. Each missing tool says how to get it, with its
+  download page or the command that fixes it. The tour opens by itself once;
+  Help › Machine check opens it again on its summary.
 
 ### Fixed
 

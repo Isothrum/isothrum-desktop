@@ -19,17 +19,19 @@
           <path d="M14.6 11.6C16.8 11.3 19.4 11.9 21.2 11.7 21.5 13.2 21.1 14.8 21.3 16.4" fill="none" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="mc-logo-line" />
         </svg>
         <div>
-          <h1 class="mc-title">isothrum</h1>
-          <p class="mc-lead">Before you draw, a quick peek at this computer's toolbox: here's what your labs need, and what's already here.</p>
+          <p class="mc-kicker" id="kicker"></p>
+          <h1 class="mc-title" id="title">isothrum</h1>
         </div>
       </header>
-      <p id="summary" class="mc-summary" role="status">Peeking at your toolbox…</p>
-      <ul id="items" class="mc-items"></ul>
-      <p class="mc-note">You can open this again anytime from Help › Machine check.</p>
-      <div class="mc-actions">
-        <button id="again" type="button" class="mc-button mc-outline">Check again</button>
-        <button id="continue" type="button" class="mc-button mc-primary">Let's draw a lab</button>
-      </div>
+      <section id="step" class="mc-step" aria-live="polite"></section>
+      <footer class="mc-footer">
+        <ol id="dots" class="mc-dots" aria-label="Steps"></ol>
+        <div class="mc-actions">
+          <button id="skip" type="button" class="mc-button mc-ghost">Skip</button>
+          <button id="back" type="button" class="mc-button mc-outline">Back</button>
+          <button id="next" type="button" class="mc-button mc-primary">Next</button>
+        </div>
+      </footer>
     </main>
     <script type="module" src="./machine-check.js"></script>
   </body>

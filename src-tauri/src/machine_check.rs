@@ -64,6 +64,8 @@ pub struct Item {
 #[serde(rename_all = "camelCase")]
 pub struct Report {
     pub os: &'static str,
+    /// The check was shown before (it then opens on its summary, not on its tour).
+    pub seen: bool,
     pub ready: bool,
     pub items: Vec<Item>,
 }
@@ -105,6 +107,7 @@ pub fn report(found: &Found, os: HostOs) -> Report {
     let items = items(found, os);
     Report {
         os: os_id(os),
+        seen: false,
         ready: items.iter().all(|i| i.ok || !i.required),
         items,
     }

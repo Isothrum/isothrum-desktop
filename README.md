@@ -47,10 +47,11 @@ The Isothrum editor in a window, plus what a browser can't do: **run a lab on th
   streams `tcpdump` live into Wireshark, or into a `.pcap` file when Wireshark isn't installed.
   In a lab of VMs, `tcpdump` runs in a VM on the segment over `vagrant ssh` (installed if
   missing).
-- **Machine check**: on first start, before the editor, a window lists what this computer has
-  of what the labs need (isothrum-machine's check: Docker, its daemon, Compose, Vagrant and a
+- **Machine check**: on first start, before the editor, a short tour (welcome, containers,
+  virtual machines, extras, the summary) says what each piece is for and checks what this
+  computer has of it (isothrum-machine's check: Docker, its daemon, Compose, Vagrant and a
   hypervisor; Wireshark on the PATH), with how to get what's missing. Help › Machine check opens
-  it again. Its page is `machine-check/`, copied beside the editor by `npm run editor`.
+  it again, on its summary. Its page is `machine-check/`, copied beside the editor by `npm run editor`.
 - **Updates**: the app checks GitHub's latest release (signed with the app's update key) and
   offers to restart on a newer one.
 
