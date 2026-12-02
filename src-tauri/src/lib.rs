@@ -326,6 +326,8 @@ fn open_main_window(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
         .title("Isothrum")
         .inner_size(1440.0, 900.0)
         .min_inner_size(900.0, 600.0)
+        // The editor takes the drops itself: a Compose file or a folder dropped on the canvas is drawn.
+        .disable_drag_drop_handler()
         .build()?;
     Ok(())
 }
