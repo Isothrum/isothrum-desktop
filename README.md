@@ -15,7 +15,9 @@ The Isothrum editor in a window, plus what a browser can't do: **run a lab on th
 - **Console**: a terminal on a machine: a shell in its container, SSH to a Cisco appliance's
   management address (`admin`/`admin`, from a helper container on that network), or `vagrant ssh` to a VM. The terminal is `$TERMINAL`, else GNOME
   Terminal, Konsole, Xfce Terminal, Alacritty, `x-terminal-emulator` or xterm (Terminal.app on
-  macOS, cmd on Windows).
+  macOS, cmd on Windows). On macOS the first console asks whether Isothrum may control Terminal
+  (System Settings › Privacy & Security › Automation); when no terminal opens, the error gives
+  the console's command to run yourself.
 - **Screen (VNC)**: what a machine shows, in a viewer here, as GNS3's VNC console. A container whose
   image runs a VNC server (it exposes a port in 5900–5999) is reached through a forwarder container
   publishing it on 127.0.0.1 (container addresses aren't reachable from the host under Docker
@@ -45,6 +47,11 @@ The Isothrum editor in a window, plus what a browser can't do: **run a lab on th
   streams `tcpdump` live into Wireshark, or into a `.pcap` file when Wireshark isn't installed.
   In a lab of VMs, `tcpdump` runs in a VM on the segment over `vagrant ssh` (installed if
   missing).
+- **Machine check**: on first start, before the editor, a short tour (welcome, containers,
+  virtual machines, extras, the summary) says what each piece is for and checks what this
+  computer has of it (isothrum-machine's check: Docker, its daemon, Compose, Vagrant and a
+  hypervisor; Wireshark on the PATH), with how to get what's missing. Help › Machine check opens
+  it again, on its summary. Its page is `machine-check/`, copied beside the editor by `npm run editor`.
 - **Updates**: the app checks GitHub's latest release (signed with the app's update key) and
   offers to restart on a newer one.
 
@@ -66,7 +73,8 @@ started from Finder gets a minimal PATH), on Windows `Program Files\Wireshark`.
 ```
 npm install
 npm run editor                                       # the bundled editor, from ../../../isothrum-website
-                                                     # (or ISOTHRUM_WEBSITE=/path/to/isothrum-website)
+                                                     # (or ISOTHRUM_WEBSITE=/path/to/isothrum-website),
+                                                     # and the machine check's page beside it
 npm run dev                                          # the app on the bundled editor
 ISOTHRUM_URL=http://localhost:3000/en npm run dev    # against a local build of the website
 npm run check                                        # the editor, rustfmt, clippy and the tests: what CI runs

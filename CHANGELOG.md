@@ -6,6 +6,23 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **A machine check on first start.** Before the editor, a short tour in the
+  editor's look explains what labs need and checks this computer for it, a step
+  each: containers (Docker, Docker running, Docker Compose), virtual machines
+  (Vagrant, a hypervisor; optional) and extras (Wireshark), then a summary that
+  points to the Level 1 example. Each missing tool says how to get it, with its
+  download page or the command that fixes it. The tour opens by itself once;
+  Help › Machine check opens it again on its summary.
+
+### Fixed
+
+- **A console whose terminal doesn't open says what to do.** On macOS, a refusal
+  or a timeout of Terminal points to the Automation permission (System Settings ›
+  Privacy & Security › Automation). Every such error gives the console's command
+  (`docker exec -it <container> sh`) to run in a terminal yourself.
+
 ## [1.1.0] — 2026-11-27
 
 ### Changed

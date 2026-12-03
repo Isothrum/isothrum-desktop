@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-machine-check-done"
+description = "Enables the machine_check_done command without any pre-configured scope."
+commands.allow = ["machine_check_done"]
+
+[[permission]]
+identifier = "deny-machine-check-done"
+description = "Denies the machine_check_done command without any pre-configured scope."
+commands.deny = ["machine_check_done"]

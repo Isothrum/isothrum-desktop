@@ -86,6 +86,14 @@ pub enum RunError {
     /// The machine runs from this snapshot: it can't be deleted.
     SnapshotInUse(String),
     Io(String),
+    /// The system's terminal didn't open on a console: `command` is the console's command, to run
+    /// by hand. `automation`: macOS likely holds it back until this app may control Terminal.
+    TerminalNotOpened {
+        automation: bool,
+        /// Why, as the terminal's starter said.
+        said: String,
+        command: String,
+    },
     /// A command failed; its output says why.
     Command {
         what: String,
@@ -165,6 +173,21 @@ impl std::fmt::Display for RunError {
             RunError::SnapshotInUse(m) => write!(
                 f,
                 "`{m}` runs from this snapshot: bring it back to its own image first"
+            ),
+            RunError::TerminalNotOpened {
+                automation: true,
+                command,
+                ..
+            } => write!(
+                f,
+                "Couldn't open Terminal: macOS may be asking whether Isothrum may control Terminal \
+                 (or Terminal is slow to start). Allow it in System Settings › Privacy & Security \
+                 › Automation (Isothrum › Terminal), then try again. Or run this in a terminal \
+                 yourself:\n{command}"
+            ),
+            RunError::TerminalNotOpened { said, command, .. } => write!(
+                f,
+                "Couldn't open a terminal ({said}). Run this in a terminal yourself:\n{command}"
             ),
             RunError::Command { what, output } => write!(f, "{what} failed:\n{output}"),
         }

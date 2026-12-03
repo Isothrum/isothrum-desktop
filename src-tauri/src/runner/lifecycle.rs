@@ -9,10 +9,17 @@ use super::lab_files;
 use super::{RUNTIME, RunError, Runtime, compose, lab_of, lines, run, runtime};
 use crate::tools::has;
 
-/// The runtime that fits the lab and Isoloom's files for it: Docker when every machine has a
-/// container form, else Vagrant (every machine a VM).
-pub fn generated(lab: &Lab) -> Result<(Runtime, Vec<GeneratedFile>), RunError> {
-    [Runtime::Docker, Runtime::Vagrant]
+/// The runtime that fits the lab and Isoloom's files for it. A lab with a machine drawn as a VM
+/// runs on Vagrant (a VM is run as a VM, also when Docker could build it as a container), and on
+/// Docker only when Vagrant has no form for it (a plain image beside it); a lab of containers
+/// runs on Docker.
+pub fn generated(lab: &Lab, yaml: &str) -> Result<(Runtime, Vec<GeneratedFile>), RunError> {
+    let order = if has_vm(yaml) {
+        [Runtime::Vagrant, Runtime::Docker]
+    } else {
+        [Runtime::Docker, Runtime::Vagrant]
+    };
+    order
         .into_iter()
         .find_map(|rt| {
             isoloom_targets::generate(lab, rt.target())
@@ -20,6 +27,22 @@ pub fn generated(lab: &Lab) -> Result<(Runtime, Vec<GeneratedFile>), RunError> {
                 .map(|f| (rt, f))
         })
         .ok_or(RunError::NoLocalTarget)
+}
+
+/// Whether a machine of the lab is a VM, as the spec is written: one that runs no image
+/// (`app.image`) and isn't an existing machine (`external:`).
+fn has_vm(yaml: &str) -> bool {
+    let Ok(spec) = serde_yaml_ng::from_str::<serde_yaml_ng::Value>(yaml) else {
+        return false;
+    };
+    spec.get("machines")
+        .and_then(serde_yaml_ng::Value::as_mapping)
+        .is_some_and(|machines| {
+            machines.values().any(|m| {
+                let image = m.get("app").and_then(|app| app.get("image"));
+                image.is_none() && m.get("external").is_none()
+            })
+        })
 }
 
 /// Checks the spec and writes it with its generated files into `dir`: Docker's when every machine
@@ -31,7 +54,7 @@ pub fn prepare(dir: &Path, yaml: &str, own: &[(String, String)]) -> Result<Spec,
         return Err(RunError::NotInsideLab(path.clone()));
     }
     let lab = valid_lab(yaml)?;
-    let (runtime, generated) = generated(&lab)?;
+    let (runtime, generated) = generated(&lab, yaml)?;
     runnable(runtime, has("vagrant"))?;
     write_lab(dir, yaml, runtime, &generated, own)?;
     Ok(lab.for_target(runtime.target()))
@@ -170,13 +193,28 @@ machines:
         r#""kali":{"kind":{"vm":{"os":"kali"}},"access":true,"networks":{"office":null}}"#;
 
     #[test]
+    fn a_vm_is_a_machine_that_runs_no_image() {
+        assert!(!has_vm(&compiled(&[WEB, USER].join(","))), "containers");
+        assert!(
+            has_vm(&compiled(&[WEB, TOOLS_VM].join(","))),
+            "a VM beside a container"
+        );
+        assert!(has_vm(WITH_VM));
+    }
+
+    #[test]
     fn each_lab_runs_on_the_runtime_that_fits_it() {
-        let cases: [(&str, String, Result<Runtime, RunError>); 5] = [
+        let cases: [(&str, String, Result<Runtime, RunError>); 6] = [
             ("containers", containers(), Ok(Runtime::Docker)),
             (
                 "drawn containers and a VM without a port",
                 compiled(&[WEB, TOOLS_VM, USER].join(",")),
                 Ok(Runtime::Docker),
+            ),
+            (
+                "one Linux VM, which Docker could build as a container",
+                compiled(TOOLS_VM),
+                Ok(Runtime::Vagrant),
             ),
             (
                 "an OS machine beside a Windows VM",
@@ -196,7 +234,7 @@ machines:
             ),
         ];
         for (what, yaml, runs_on) in cases {
-            let got = generated(&lab_of(&yaml).unwrap()).map(|(rt, _)| rt);
+            let got = generated(&lab_of(&yaml).unwrap(), &yaml).map(|(rt, _)| rt);
             assert_eq!(got, runs_on, "{what}");
         }
     }
@@ -249,7 +287,7 @@ machines:
     fn a_lab_with_vms_is_prepared_for_vagrant() {
         let dir = TempDir::new("vm");
         let lab = lab_of(WITH_VM).unwrap();
-        let (rt, files) = generated(&lab).unwrap();
+        let (rt, files) = generated(&lab, WITH_VM).unwrap();
         write_lab(&dir, WITH_VM, rt, &files, &[]).unwrap();
         assert_eq!(runtime(&dir), Runtime::Vagrant);
         assert!(prepared(&dir), "its Vagrantfile is where the app looks");

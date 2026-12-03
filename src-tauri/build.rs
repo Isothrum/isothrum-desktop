@@ -1,5 +1,6 @@
 fn main() {
-    // The app's own commands, so capabilities can grant them (to the editor's origin only).
+    // The app's own commands, so capabilities can grant them (to the editor's origin, and the
+    // machine check's window, only).
     let commands = &[
         "desktop_info",
         "environment_up",
@@ -19,6 +20,9 @@ fn main() {
         "snapshot_delete",
         "update_check",
         "update_install",
+        "machine_check",
+        "machine_check_done",
+        "machine_check_open",
     ];
     tauri_build::try_build(
         tauri_build::Attributes::new()

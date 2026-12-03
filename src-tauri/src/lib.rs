@@ -7,6 +7,7 @@ mod captures;
 mod commands;
 mod console;
 mod lab_name;
+mod machine_check;
 mod runner;
 mod terminal;
 #[cfg(test)]
@@ -201,6 +202,35 @@ async fn snapshot_delete(app: AppHandle, name: String, id: String) -> Result<(),
     blocking(move || commands::snapshot_delete(&data, &name, &id)).await
 }
 
+/// The machine check: what this computer has of what the labs need, and whether it was shown
+/// before.
+#[tauri::command]
+async fn machine_check(app: AppHandle) -> Result<machine_check::Report, String> {
+    let seen = machine_check::seen(&data_dir(&app)?);
+    Ok(machine_check::Report {
+        seen,
+        ..machine_check::check().await
+    })
+}
+
+/// Closes the machine check (into the editor); it isn't shown by itself again.
+#[tauri::command]
+fn machine_check_done(app: AppHandle) -> Result<(), String> {
+    machine_check::mark_seen(&data_dir(&app)?)?;
+    if let Some(w) = app.get_webview_window(MACHINE_CHECK) {
+        w.close().map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// Opens the download page of what `need` names, in the system's browser.
+#[tauri::command]
+fn machine_check_open(need: machine_check::Need) -> Result<(), String> {
+    let os = isothrum_runner::this_host();
+    let page = machine_check::page(need, os).ok_or("nothing to download")?;
+    Ok(terminal::open_url(page)?)
+}
+
 /// A newer release, if there is one (the updater checks GitHub's latest release, signed with
 /// the app's key).
 #[derive(Serialize)]
@@ -267,11 +297,19 @@ pub fn run() {
             snapshot_use,
             snapshot_delete,
             update_check,
-            update_install
+            update_install,
+            machine_check,
+            machine_check_done,
+            machine_check_open
         ])
         .setup(|app| {
             capabilities::allow_local_site(app)?;
-            open_main_window(app)
+            set_menu(app)?;
+            open_main_window(app)?;
+            if !machine_check::seen(&data_dir(app.handle())?) {
+                open_machine_check(app.handle())?;
+            }
+            Ok(())
         })
         .build(tauri::generate_context!())
         .expect("Isothrum desktop failed to start")
@@ -288,7 +326,67 @@ fn open_main_window(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
         .title("Isothrum")
         .inner_size(1440.0, 900.0)
         .min_inner_size(900.0, 600.0)
+        // The editor takes the drops itself: a Compose file or a folder dropped on the canvas is drawn.
+        .disable_drag_drop_handler()
         .build()?;
+    Ok(())
+}
+
+/// The machine check's window.
+const MACHINE_CHECK: &str = "machine-check";
+
+/// The menu item that opens the machine check.
+const MACHINE_CHECK_ITEM: &str = "machine-check";
+
+/// Opens the machine check (`machine-check.html`, copied beside the editor by `npm run editor`),
+/// or brings it to the front.
+fn open_machine_check(app: &AppHandle) -> tauri::Result<()> {
+    if let Some(w) = app.get_webview_window(MACHINE_CHECK) {
+        w.show()?;
+        return w.set_focus();
+    }
+    let window = WebviewWindowBuilder::new(
+        app,
+        MACHINE_CHECK,
+        WebviewUrl::App("machine-check.html".into()),
+    )
+    .title("Isothrum — Machine check")
+    .inner_size(640.0, 720.0)
+    .min_inner_size(480.0, 480.0)
+    .center()
+    .focused(true)
+    .build()?;
+    // Closed by its button or not, it was seen.
+    let app = app.clone();
+    window.on_window_event(move |event| {
+        if let tauri::WindowEvent::Destroyed = event
+            && let Ok(data) = data_dir(&app)
+        {
+            let _ = machine_check::mark_seen(&data);
+        }
+    });
+    Ok(())
+}
+
+/// The system's default menu, with Help › Machine check.
+fn set_menu(app: &mut tauri::App) -> tauri::Result<()> {
+    use tauri::menu::{HELP_SUBMENU_ID, Menu, MenuItem, MenuItemKind};
+    let menu = Menu::default(app.handle())?;
+    if let Some(MenuItemKind::Submenu(help)) = menu.get(HELP_SUBMENU_ID) {
+        help.append(&MenuItem::with_id(
+            app,
+            MACHINE_CHECK_ITEM,
+            "Machine check…",
+            true,
+            None::<&str>,
+        )?)?;
+    }
+    app.set_menu(menu)?;
+    app.on_menu_event(|app, event| {
+        if event.id() == MACHINE_CHECK_ITEM {
+            let _ = open_machine_check(app);
+        }
+    });
     Ok(())
 }
 

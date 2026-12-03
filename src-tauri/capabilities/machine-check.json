@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "machine-check",
+  "description": "The machine check's window (the app's own page, never a site) may check this computer, open the download pages it names, and close itself.",
+  "windows": ["machine-check"],
+  "permissions": [
+    "allow-machine-check",
+    "allow-machine-check-done",
+    "allow-machine-check-open"
+  ]
+}

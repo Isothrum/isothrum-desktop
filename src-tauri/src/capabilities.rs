@@ -80,26 +80,44 @@ mod tests {
             .collect()
     }
 
-    /// What the editor can call: the commands the app registers (lib.rs), those it makes
-    /// permissions for (build.rs), and those the editor's capability allows are the same 18. A
-    /// command missing from one is a button that fails in the editor.
-    #[test]
-    fn the_editor_may_call_every_command_the_app_has_and_no_other() {
-        let registered = listed(include_str!("lib.rs"), "generate_handler![", "]");
-        let permitted = listed(include_str!("../build.rs"), "let commands = &[", "]");
-        let allowed: std::collections::BTreeSet<String> = editor()
-            .permissions
+    /// The commands a capability file allows, by their names in lib.rs.
+    fn allowed(file: &str) -> std::collections::BTreeSet<String> {
+        let c: Capability = serde_json::from_str(file).unwrap();
+        c.permissions
             .iter()
             .filter_map(|p| p.strip_prefix("allow-"))
             .map(|p| p.replace('-', "_"))
-            .collect();
-        assert_eq!(registered.len(), 18, "{registered:?}");
+            .collect()
+    }
+
+    /// What the pages can call: the commands the app registers (lib.rs), those it makes
+    /// permissions for (build.rs), and those the editor's and the machine check's capabilities
+    /// allow are the same 21, each allowed to one of them. A command missing from one is a button
+    /// that fails.
+    #[test]
+    fn the_pages_may_call_every_command_the_app_has_and_no_other() {
+        let registered = listed(include_str!("lib.rs"), "generate_handler![", "]");
+        let permitted = listed(include_str!("../build.rs"), "let commands = &[", "]");
+        let editor = allowed(EDITOR);
+        let check = allowed(include_str!("../capabilities/machine-check.json"));
+        assert_eq!(registered.len(), 21, "{registered:?}");
         assert_eq!(registered, permitted);
+        assert!(editor.is_disjoint(&check), "{editor:?} {check:?}");
+        let allowed: std::collections::BTreeSet<String> = editor.union(&check).cloned().collect();
         assert_eq!(
             registered,
             allowed.iter().map(String::as_str).collect(),
-            "capabilities/editor.json"
+            "capabilities/*.json"
         );
+    }
+
+    /// The machine check's window shows the app's own page: no site gets its commands.
+    #[test]
+    fn the_machine_check_is_the_apps_own_page() {
+        let check: serde_json::Value =
+            serde_json::from_str(include_str!("../capabilities/machine-check.json")).unwrap();
+        assert_eq!(check["windows"], serde_json::json!(["machine-check"]));
+        assert!(check.get("remote").is_none());
     }
 
     /// The updater asks this repository's latest release, and checks it with the app's key.
