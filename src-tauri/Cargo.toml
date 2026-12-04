@@ -43,8 +43,8 @@ isoloom-spec = "3.0.0"
 isoloom-targets = "3.0.0"
 # Opening a machine's console in this computer's terminal (`terminal.rs`): isothrum-machine's
 # terminal, which starts it through the runner's processes.
-isothrum-machine = "3.0.0"
-isothrum-runner = "3.0.0"
+isothrum-machine = "4.0.0"
+isothrum-runner = "4.0.0"
 tauri-plugin-updater = "2"
 # Reads the lab's spec as written (which machines are VMs), and in the tests the Compose file
 # Isoloom writes, as Compose does (already in the graph, through Isoloom).
