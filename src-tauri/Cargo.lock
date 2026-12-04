@@ -1975,9 +1975,9 @@ dependencies = [
 
 [[package]]
 name = "isothrum-machine"
-version = "3.0.0"
+version = "4.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b2c234e91b46b6b9e333a461eb07ac9e4f4dd8de57bbd2167e0dfdd3dcd5f5dd"
+checksum = "7b382618d81da54f83c5fab23df38e2519d002e298f47b4f05040e8bb9fc38d5"
 dependencies = [
  "isothrum-runner",
  "reqwest",
@@ -1991,9 +1991,9 @@ dependencies = [
 
 [[package]]
 name = "isothrum-runner"
-version = "3.0.0"
+version = "4.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2504ae2f07d407a92a8f5e22ae94952c7e8d0c231e52bfc9429b1e072a9b140c"
+checksum = "258bdf8983764414b95d18be11a4e142f0659cfbd8485c3768ef396aeca4896f"
 dependencies = [
  "getrandom 0.4.3",
  "hcl-rs",

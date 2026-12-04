@@ -16,6 +16,11 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   download page or the command that fixes it. The tour opens by itself once;
   Help › Machine check opens it again on its summary.
 
+### Changed
+
+- **Isothrum 4.0.0.** The consoles open through Isothrum 4.0.0's machine and
+  runner crates, the ones the launcher uses.
+
 ### Fixed
 
 - **A console whose terminal doesn't open says what to do.** On macOS, a refusal
