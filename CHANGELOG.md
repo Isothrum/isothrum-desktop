@@ -18,8 +18,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- **Isothrum 4.0.0.** The consoles open through Isothrum 4.0.0's machine and
-  runner crates, the ones the launcher uses.
+- **Isothrum 6.1.0.** The consoles open through Isothrum 6.1.0's machine and
+  runner crates, the major version the launcher uses.
 
 ### Fixed
 

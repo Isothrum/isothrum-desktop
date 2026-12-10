@@ -81,12 +81,7 @@ fn quoted(word: &str, windows: bool) -> String {
 /// This computer, its tools started as processes of this app's.
 pub fn this_machine() -> Context {
     let os = this_host();
-    let host = Host {
-        os,
-        arch: this_arch(),
-        packages: None,
-        devices: Devices::here(os),
-    };
+    let host = Host::new(os, this_arch(), None, Devices::here(os));
     Context::new(Arc::new(SystemProcesses::default()), host)
 }
 
